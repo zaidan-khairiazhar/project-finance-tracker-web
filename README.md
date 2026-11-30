@@ -2,6 +2,8 @@
 
 Antarmuka web untuk `finance-api` (Laravel). Next.js 16 (App Router), TypeScript, Tailwind CSS 4.
 
+Untuk menjalankan seluruh aplikasi (web + API + PostgreSQL) dengan Docker Compose, lihat repo [`finance-tracker`](https://github.com/OWNER/finance-tracker) <!-- ganti OWNER dengan nama pengguna GitHub -->.
+
 ## Menjalankan
 
 Prasyarat: Node 20.9+ (disarankan 22) dan `finance-api` yang berjalan di `http://localhost:8000`.
@@ -11,6 +13,27 @@ npm install
 Copy-Item .env.example .env.local   # ubah API_BASE_URL jika alamat API berbeda
 npm run dev                         # http://localhost:3000
 ```
+
+## CI
+
+Workflow `.github/workflows/ci.yml` berjalan pada setiap push dan pull request (Node 22, `npm ci`). Perintah setara untuk dijalankan lokal:
+
+| Langkah CI | Perintah lokal |
+|---|---|
+| Lint | `npm run lint` |
+| Cek tipe | `npx tsc --noEmit` |
+| Tes unit | `npm test` |
+| Build | `npm run build` |
+
+Tes E2E (`npm run e2e`) tidak dijalankan di CI repo ini, melainkan di workflow E2E repo `finance-tracker` terhadap stack Docker penuh.
+
+## Docker
+
+`Dockerfile` membangun image Next.js (Node 22, output standalone, port 3000). Image biasanya dijalankan lewat Docker Compose di [`finance-tracker`](https://github.com/OWNER/finance-tracker); konfigurasi itu stack demo, bukan produksi.
+
+- `API_BASE_URL`: alamat API termasuk `/api/v1`. Dibaca saat runtime, bukan di-bake ke image (di compose: `http://nginx/api/v1`).
+- `COOKIE_SECURE` (opsional): atribut `Secure` cookie sesi. Bawaannya `true` di production. Isi `false` bila web dilayani lewat http selain `localhost`, karena browser menolak cookie Secure di sana dan login tidak tersimpan. Compose demo memakai `false`; pada penerapan sungguhan dengan HTTPS biarkan bawaan.
+- Tes E2E terhadap aplikasi yang sudah berjalan: `E2E_BASE_URL=http://localhost:3000 npm run e2e` (webServer tidak dinyalakan).
 
 ## Fitur
 

@@ -4,12 +4,18 @@ export const TOKEN_COOKIE = 'token';
 
 export const apiBaseUrl = () => process.env.API_BASE_URL ?? 'http://localhost:8000/api/v1';
 
+/**
+ * Atribut Secure pada cookie sesi. Bawaannya aktif di production; COOKIE_SECURE=true/false menimpanya
+ * (mis. false bila web dilayani lewat http selain localhost, karena browser menolak cookie Secure di sana).
+ */
+export const cookieSecure = (): boolean =>
+  process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production';
+
 const cookieOptions = () => ({
   httpOnly: true,
   sameSite: 'lax' as const,
   path: '/',
-  // Dev memakai http://localhost, jadi Secure hanya di production.
-  secure: process.env.NODE_ENV === 'production',
+  secure: cookieSecure(),
 });
 
 export function setToken(res: NextResponse, token: string): void {

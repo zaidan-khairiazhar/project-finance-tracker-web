@@ -1,0 +1,13 @@
+node_modules
+.next
+.env*
+!.env.example
+test-results
+playwright-report
+coverage
+.git
+.superpowers
+e2e
+*.tsbuildinfo
+Dockerfile
+README.md
