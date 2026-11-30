@@ -39,8 +39,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     if (res.status === 401 && typeof location !== 'undefined' && location.pathname !== '/login') {
       // Muat ulang penuh (bukan router.push) supaya cache klien ikut dibuang.
+      // `expired=1` membuat halaman login menjelaskan bahwa sesi berakhir (token tidak aktif terlalu lama).
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      location.assign('/login');
+      location.assign('/login?expired=1');
     }
     throw new ApiError(body?.message ?? 'Terjadi kesalahan. Coba lagi.', res.status, body?.errors);
   }

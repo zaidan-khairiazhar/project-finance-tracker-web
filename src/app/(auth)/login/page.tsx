@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ApiError, sessionRequest } from "@/lib/api";
@@ -16,7 +17,17 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export default function LoginPage() {
+  // useSearchParams butuh batas Suspense agar build statis tidak gagal.
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const expired = useSearchParams().get("expired") === "1";
   const {
     register,
     handleSubmit,
@@ -37,6 +48,11 @@ export default function LoginPage() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <h2 className="text-lg font-semibold">Masuk</h2>
+      {expired && (
+        <p role="status" className="rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
+          Sesi berakhir karena tidak ada aktivitas, silakan masuk lagi.
+        </p>
+      )}
       <Field id="email" label="Email" type="email" autoComplete="email" error={errors.email} {...register("email")} />
       <PasswordField id="password" label="Kata sandi" autoComplete="current-password" error={errors.password} {...register("password")} />
       {errors.root && (

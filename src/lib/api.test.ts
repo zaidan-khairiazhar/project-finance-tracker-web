@@ -70,12 +70,12 @@ describe('api', () => {
     });
   });
 
-  it('redirects to /login on 401', async () => {
+  it('redirects to /login?expired=1 on 401', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respond(401, { message: 'Unauthenticated.' })));
     const assign = vi.fn();
     vi.stubGlobal('location', { assign, pathname: '/dashboard' });
 
     await expect(api('wallets')).rejects.toBeInstanceOf(ApiError);
-    expect(assign).toHaveBeenCalledWith('/login');
+    expect(assign).toHaveBeenCalledWith('/login?expired=1');
   });
 });
